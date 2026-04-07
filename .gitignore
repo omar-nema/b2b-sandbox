@@ -1,0 +1,32 @@
+# Data outputs (large JSON files)
+**/output/
+# But allow the frontend data files served by GitHub Pages
+!web-app/output/
+web-app/output/*
+!web-app/output/audio_cache.json
+!web-app/output/dj_name_map.json
+sandbox/*
+!sandbox/webgl-crates/
+!sandbox/webgl-crates/**
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs
+**/logs/
+
+# OS
+.DS_Store
+
+# Node
+node_modules/
+
+# Local claude settings
+.claude/settings.local.json
+
+# Test artifacts
+test-results/
+.playwright-mcp/
