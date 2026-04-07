@@ -26,6 +26,7 @@ node_modules/
 
 # Local claude settings
 .claude/settings.local.json
+.claude/worktrees/
 
 # Test artifacts
 test-results/
