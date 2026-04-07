@@ -236,22 +236,19 @@ function selectMobileTrack(nodeId) {
     scWidget.unbind(SC.Widget.Events.READY);
     scWidgetReady = true;
     if (card) card.classList.remove('loading');
-    try { scWidget.play(); } catch (e) {}
+    // Don't call play() here on mobile — iOS will block it (no gesture context)
+    // and it puts the widget in a bad state for individual tracks.
   });
   scWidget.bind(SC.Widget.Events.PLAY, () => {
     clearPlayTimeout();
     if (card) { card.classList.remove('loading'); card.classList.add('playing'); }
-    // Seek after PLAY for set offsets (seekTo doesn't work until playing on mobile Safari)
     if (offsetSec) {
       setTimeout(() => scWidget.seekTo(offsetSec * 1000), 500);
     }
   });
   scWidget.bind(SC.Widget.Events.FINISH, onPlaybackEnded);
 
-  // Safari: call play() synchronously in user gesture to unlock iframe audio
-  try { scWidget.play(); } catch (e) {}
   scWidget.load(url, getScLoadOpts());
-  startPlayTimeout(nodeId, !node.scTrackUrl && !!node.setUrl);
 }
 
 function makeCarouselCard(node) {
