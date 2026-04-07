@@ -6,7 +6,7 @@ Experimental sandbox for [back2back](https://github.com/omar-nema/mixgraph) (`/U
 
 This is a throwaway copy of the main project for testing changes before they go to prod. The workflow:
 
-1. Files are copied from `back2back/` (excluding `CLAUDE.md` and `.git`)
+1. Copy files from `back2back/` excluding `CLAUDE.md`, `.git`, and anything gitignored (node_modules, __pycache__, .venv, output dirs, .claude/worktrees, etc.)
 2. Experiment freely here — break things, try approaches
 3. Once a fix is validated, port the minimal change back to the main project
 

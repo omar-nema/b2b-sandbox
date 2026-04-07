@@ -191,8 +191,7 @@ function updateMobileSources(graphId) {
   }
 }
 
-// Mobile: select a card to load it into the SC widget. No play/pause
-// on the card itself — user taps play in the SC widget below.
+// Mobile: select a card, load into SC widget, and auto-play.
 function selectMobileTrack(nodeId) {
   const node = nodeMap[nodeId];
   if (!node) return;
@@ -214,8 +213,12 @@ function selectMobileTrack(nodeId) {
     card.classList.add('selected', 'loading');
   }
 
-  // Load into SC widget
+  // Stop current playback and load into SC widget
+  stopCurrentPlayback();
   if (!initSCWidget()) return;
+  currentlyPlayingId = nodeId;
+  currentBackend = 'sc';
+  playingSetOffset = !node.scTrackUrl && node.setOffsetSec ? node.setOffsetSec * 1000 : 0;
   showScPlayer();
 
   scWidgetReady = false;
@@ -225,22 +228,30 @@ function selectMobileTrack(nodeId) {
   const url = node.scTrackUrl || node.setUrl;
   const offsetSec = !node.scTrackUrl && node.setOffsetSec ? node.setOffsetSec : 0;
 
+  scWidget.unbind(SC.Widget.Events.PLAY);
+  scWidget.unbind(SC.Widget.Events.FINISH);
+  scWidget.unbind(SC.Widget.Events.ERROR);
+
   scWidget.bind(SC.Widget.Events.READY, () => {
+    scWidget.unbind(SC.Widget.Events.READY);
     scWidgetReady = true;
     if (card) card.classList.remove('loading');
+    try { scWidget.play(); } catch (e) {}
   });
-
-  // On mobile Safari, seekTo doesn't work until the user presses play.
-  // Seek after PLAY event fires instead of after READY.
-  if (offsetSec) {
-    scWidget.unbind(SC.Widget.Events.PLAY);
-    scWidget.bind(SC.Widget.Events.PLAY, () => {
+  scWidget.bind(SC.Widget.Events.PLAY, () => {
+    clearPlayTimeout();
+    if (card) { card.classList.remove('loading'); card.classList.add('playing'); }
+    // Seek after PLAY for set offsets (seekTo doesn't work until playing on mobile Safari)
+    if (offsetSec) {
       setTimeout(() => scWidget.seekTo(offsetSec * 1000), 500);
-      scWidget.unbind(SC.Widget.Events.PLAY);
-    });
-  }
+    }
+  });
+  scWidget.bind(SC.Widget.Events.FINISH, onPlaybackEnded);
 
-  scWidget.load(url, { auto_play: true, show_artwork: false, visual: false, show_teaser: false, sharing: false, buying: false, show_user: true, color: 'B5705A' });
+  // Safari: call play() synchronously in user gesture to unlock iframe audio
+  try { scWidget.play(); } catch (e) {}
+  scWidget.load(url, getScLoadOpts());
+  startPlayTimeout(nodeId, !node.scTrackUrl && !!node.setUrl);
 }
 
 function makeCarouselCard(node) {
