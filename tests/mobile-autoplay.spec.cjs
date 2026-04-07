@@ -39,6 +39,29 @@ test('tapping a card loads SC widget and triggers play', async ({ page }) => {
   await expect(secondCard).toHaveClass(/playing/, { timeout: 15000 });
 });
 
+test('second tap on selected card calls play', async ({ page }) => {
+  await page.goto('http://localhost:8000');
+  await page.getByRole('button', { name: 'Shuffle' }).click();
+  await page.waitForTimeout(4000);
+
+  const cards = page.locator('.mobile-carousel-card');
+  const secondCard = cards.nth(1);
+  await secondCard.scrollIntoViewIfNeeded();
+
+  // First tap: select + load
+  await secondCard.click();
+  await expect(secondCard).toHaveClass(/selected/, { timeout: 5000 });
+  await expect(secondCard).not.toHaveClass(/loading/, { timeout: 15000 });
+
+  // Second tap on same card should not error and card should end up playing
+  await secondCard.click();
+  await expect(secondCard).toHaveClass(/playing/, { timeout: 15000 });
+
+  // Play overlay should be hidden when playing
+  const overlay = secondCard.locator('.mc-play-overlay');
+  await expect(overlay).not.toBeVisible();
+});
+
 test('root card is selected and SC widget loaded on shuffle', async ({ page }) => {
   await page.goto('http://localhost:8000');
   await page.getByRole('button', { name: 'Shuffle' }).click();

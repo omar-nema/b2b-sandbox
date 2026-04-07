@@ -268,6 +268,7 @@ function makeCarouselCard(node) {
   card.innerHTML = `
     <div class="mc-art-wrap">
       ${mobileArtHtml(node)}
+      <div class="mc-play-overlay">${PLAY_SVG}</div>
     </div>
     <div class="mc-info-row">
       <div class="mc-info-text">
@@ -286,7 +287,13 @@ function makeCarouselCard(node) {
     if (Math.abs(itemCenter - viewCenter) > 20) {
       carousel.scrollTo({ left: item.offsetLeft - (carousel.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' });
     }
-    if (card.classList.contains('selected')) return;
+    if (card.classList.contains('selected')) {
+      // Already selected — tap again to play (iOS Safari needs gesture for iframe audio)
+      if (hasAudio && scWidget && scWidgetReady) {
+        try { scWidget.play(); } catch (e) {}
+      }
+      return;
+    }
     if (hasAudio) selectMobileTrack(node.id);
     else updateMobileSources(node.graphId);
   });
