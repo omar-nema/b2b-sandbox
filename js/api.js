@@ -69,7 +69,10 @@ function apiGetCratesIndex() {
 
 function getAnonId() {
   let id = localStorage.getItem('_aid');
-  if (!id) { id = crypto.randomUUID(); localStorage.setItem('_aid', id); }
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+    localStorage.setItem('_aid', id);
+  }
   return id;
 }
 

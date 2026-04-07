@@ -289,8 +289,9 @@ function makeCarouselCard(node) {
     }
     if (card.classList.contains('selected')) {
       // Already selected — tap again to play (iOS Safari needs gesture for iframe audio)
+      console.log('[b2b] re-tap selected card', { hasAudio, scWidget: !!scWidget, scWidgetReady });
       if (hasAudio && scWidget && scWidgetReady) {
-        try { scWidget.play(); } catch (e) {}
+        try { scWidget.play(); console.log('[b2b] scWidget.play() called'); } catch (e) { console.error('[b2b] play error', e); }
       }
       return;
     }
